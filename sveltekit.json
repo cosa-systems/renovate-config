@@ -1,0 +1,56 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "SvelteKit sites. Use together with the default preset.",
+    "constraints.npm: Pin the npm Renovate uses for lockfile updates to the 11.x line that CI's Node 26 (.nvmrc) ships, so Renovate writes the lockfile CI's `npm ci` reads. Without a constraint Renovate installs the newest npm: npm 12 defaults to `allow-remote=none` and, in `--package-lock-only` runs, refuses the registry tarball of `@tailwindcss/oxide-wasm32-wasi` because that package declares `bundleDependencies` (EALLOWREMOTE, npm/cli#9800), so every lockfile update failed and left PRs whose package.json and lockfile disagree (`npm ci` rejects the pair). `engines.npm` would do the same, but `.npmrc` has `engine-strict=true`, which would bind developers too. Move this with .nvmrc's Node major, and to npm 12 only once a release carries the fix for npm/cli#9800 (npm/cli#9818, merged 2026-12-01; npm 12.2.3 of 2026-11-18 predates it) and .nvmrc's Node ships npm 12."
+  ],
+  "constraints": {
+    "npm": "^11"
+  },
+  "lockFileMaintenance": {
+    "description": "Un-gate from the restrictive default window (before 4am on monday): the runner's cron starts hours late, so a timed window is never hit; see each repository's .github/workflows/renovate.yml.",
+    "enabled": true,
+    "schedule": ["at any time"]
+  },
+  "packageRules": [
+    {
+      "description": "Minor and patch updates of dev dependencies as one PR.",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "devDependencies (non-major)"
+    },
+    {
+      "description": "The SvelteKit build toolchain moves as one: kit, the Vite plugin and the adapter peer-require matching Vite versions.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "vite",
+        "@sveltejs/kit",
+        "@sveltejs/vite-plugin-svelte",
+        "@sveltejs/adapter-static"
+      ],
+      "groupName": "svelte/vite toolchain"
+    },
+    {
+      "description": "Move the ESLint core majors together: @eslint/js 10 peer-requires eslint ^10, which @eslint/compat 1.x's peer range (^8.40 || 9) rules out, so the @eslint/js major cannot even install (ERESOLVE) until all three move. As one PR, eslint 10 + @eslint/js 10 + @eslint/compat 2 install, lint, type-check and build. Majors only: minor and patch updates already travel together in the devDependencies group.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["eslint", "@eslint/js", "@eslint/compat"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "eslint core"
+    },
+    {
+      "description": "Hold the npm tool constraint above (constraints.npm) until an npm 12 release can carry the EALLOWREMOTE fix: npm 12 refuses registry tarballs of packages with bundleDependencies (npm/cli#9800), and the fix npm/cli#9818 was merged on 2026-12-01, after npm 12.2.3 (2026-11-18). allowedVersions skips 12.0.0 to 12.2.3, so Renovate opens a PR only once a newer npm 12 release exists, and then on its own, no Dashboard tick needed. That PR also tests the fix: if npm 12 still cannot update the lock file, Renovate reports the failed lock file update in it.",
+      "matchDepTypes": ["tool-constraint"],
+      "matchDepNames": ["npm"],
+      "allowedVersions": "<12 || >=12.2.4",
+      "prBodyNotes": [
+        "**Before merging:** this constraint must match the npm that CI and production run, i.e. the npm bundled with the Node major in `.nvmrc` (Node 26 bundles npm 11). Merge only together with a `.nvmrc` move to a Node that bundles npm 12, and check that this release's notes mention the EALLOWREMOTE fix (npm/cli#9800, npm/cli#9818) and that Renovate's lock file update in this PR succeeded."
+      ]
+    },
+    {
+      "description": "Hold TypeScript on v6: @sveltejs/kit 3 peer-requires typescript ^6 and typescript-eslint caps it below 6.1, so TypeScript 7 cannot resolve the tree (ERESOLVE). Lift once both widen their peer ranges.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ]
+}

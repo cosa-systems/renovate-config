@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Base for every repository. Repository-specific rules stay in each repository's renovate.json.",
+  "extends": ["config:recommended", ":semanticCommits", ":dependencyDashboard"],
+  "timezone": "Europe/Berlin",
+  "labels": ["dependencies"],
+  "dependencyDashboardApproval": false,
+  "pinDigests": true,
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "packageRules": [
+    {
+      "description": "Majors as solo PRs at the back of the queue, never inside a group, so each breaking change gets its own review.",
+      "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "prPriority": -1
+    }
+  ]
+}
