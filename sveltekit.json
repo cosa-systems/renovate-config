@@ -8,9 +8,14 @@
     "npm": "^11"
   },
   "lockFileMaintenance": {
-    "description": "Un-gate from the restrictive default window (before 4am on monday): the runner's cron starts hours late, so a timed window is never hit; see each repository's .github/workflows/renovate.yml.",
+    "description": [
+      "Un-gate from the restrictive default window (before 4am on monday): the runner's cron starts hours late, so a timed window is never hit; see each repository's .github/workflows/renovate.yml.",
+      "minimumReleaseAge: The default preset's 3-day wait matches packages, not lock file maintenance, so it is repeated here: Renovate then runs npm with a cutoff date. timestamp-optional, because a maintenance update has no release date of its own and would otherwise wait forever."
+    ],
     "enabled": true,
-    "schedule": ["at any time"]
+    "schedule": ["at any time"],
+    "minimumReleaseAge": "3 days",
+    "minimumReleaseAgeBehaviour": "timestamp-optional"
   },
   "packageRules": [
     {
