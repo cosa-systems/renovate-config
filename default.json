@@ -14,6 +14,11 @@
       "matchUpdateTypes": ["major"],
       "groupName": null,
       "prPriority": -1
+    },
+    {
+      "description": "Propose an npm release only once it is 3 days old: broken and malicious releases are usually noticed and pulled within that time. Renovate also gives npm this cutoff when it updates a lock file, so indirect dependencies wait too. Security updates skip the wait (Renovate's default for vulnerabilityAlerts).",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
     }
   ]
 }
