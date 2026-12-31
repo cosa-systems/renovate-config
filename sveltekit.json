@@ -56,6 +56,12 @@
       "matchManagers": ["npm"],
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
+    },
+    {
+      "description": "Skip @lucide/svelte 1.97.0: it was published with its files in dist/src instead of dist, so every icon import fails (lucide-icons/lucide#5545). The 3-day wait alone would propose it again on 2027-01-02. Lock file maintenance doesn't follow this rule, but CI fails on that version. Remove the rule once every repository is past 1.97.0.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@lucide/svelte"],
+      "allowedVersions": "!/^1\\.97\\.0$/"
     }
   ]
 }
